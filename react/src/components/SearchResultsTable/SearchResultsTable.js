@@ -1,7 +1,7 @@
 import collMaps from "assets/nlm-ckn-collection-maps.json";
 import AddToGraphButton from "components/AddToGraphButton";
 import NodeLabel from "components/NodeLabel";
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getColorForCollection } from "utils";
 
@@ -15,9 +15,14 @@ const SearchResultsTable = ({ searchResults, isLoading = false, error = false })
   const expandAmount = 20;
   const [displayLimit, setDisplayLimit] = useState(expandAmount);
 
+  const listRef = useRef(null);
+
+  // Before paint, so the new results never show at the old scroll position.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset display when results change
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDisplayLimit(expandAmount);
+    // jsdom has no scrollTo. Instant: every element scrolls smoothly by default.
+    listRef.current?.scrollTo?.({ top: 0, behavior: "instant" });
   }, [searchResults]);
 
   const handleScroll = (e) => {
@@ -40,7 +45,7 @@ const SearchResultsTable = ({ searchResults, isLoading = false, error = false })
   }
 
   return (
-    <div className="unified-search-results-list" onScroll={handleScroll}>
+    <div ref={listRef} className="unified-search-results-list" onScroll={handleScroll}>
       {searchResults.slice(0, displayLimit).map((item, index) => {
         let collectionKey = "";
         let collectionDisplayName = "Unknown";

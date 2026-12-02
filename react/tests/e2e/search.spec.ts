@@ -133,6 +133,28 @@ test("scrolling the dropdown reaches every result", async ({ page }) => {
   await expect(rows.last()).toBeInViewport();
 });
 
+test("a new search shows its results from the top", async ({ page }) => {
+  await page.route("**/arango_api/search/", (route) => {
+    const term = route.request().postDataJSON().search_term;
+    return route.fulfill({
+      json: Array.from({ length: 50 }, (_, i) => doc(`${term}${i}`, `${term} ${i}`)),
+    });
+  });
+
+  await page.goto("/");
+  const input = page.getByPlaceholder("Search NLM-CKN...");
+  await input.fill("lung");
+  const rows = page.locator(".unified-search-results-list .result-item-row-link");
+  await rows.first().hover();
+  await page.mouse.wheel(0, 5000);
+  await expect(rows).toHaveCount(40);
+
+  await input.fill("kidney");
+  await expect(rows.first()).toContainText("kidney 0");
+  await expect(rows.first()).toBeInViewport();
+  await expect(rows).toHaveCount(20);
+});
+
 test("a failing search shows the failure message", async ({ page }) => {
   await page.route("**/arango_api/search/", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),

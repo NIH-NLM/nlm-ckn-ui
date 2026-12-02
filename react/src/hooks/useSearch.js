@@ -86,7 +86,6 @@ const useSearch = (graphType) => {
         abortRef.current = null;
         setResults(!failed && Array.isArray(data) ? data : []);
         setError(failed);
-        setIsOpen(true);
         setIsLoading(false);
       }, DEBOUNCE_MS);
     },
@@ -106,9 +105,16 @@ const useSearch = (graphType) => {
 
   const handleKeyDown = useCallback(
     (e) => {
-      if (!isOpen || results.length === 0) return;
+      if (!isOpen) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setIsOpen(false);
+        setHighlightedIndex(-1);
+        return;
+      }
+
       // While loading, `results` still holds the previous query's matches.
-      if (isLoading && (e.key === "ArrowDown" || e.key === "ArrowUp")) return;
+      if (isLoading || results.length === 0) return;
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -116,10 +122,6 @@ const useSearch = (graphType) => {
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : results.length - 1));
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        setIsOpen(false);
-        setHighlightedIndex(-1);
       }
     },
     [isOpen, isLoading, results],
