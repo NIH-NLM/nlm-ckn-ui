@@ -122,5 +122,11 @@ test("a failing search shows the failure message", async ({ page }) => {
   await page.goto("/");
   await page.getByPlaceholder("Search NLM-CKN...").fill("lung");
 
-  await expect(page.getByText("Search failed. Try again.")).toBeVisible();
+  await expect(
+    page.locator(".no-results-message", { hasText: "Search failed. Try again." }),
+  ).toBeVisible();
+  // The same text is announced to screen readers.
+  await expect(
+    page.getByRole("status").filter({ hasText: "Search failed. Try again." }),
+  ).toHaveCount(1);
 });
