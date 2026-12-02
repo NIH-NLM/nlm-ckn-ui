@@ -79,6 +79,20 @@ describe("useSearch", () => {
     expect(result.current.highlightedIndex).toBe(0);
   });
 
+  it("closes on Escape without results, and the response does not reopen it", async () => {
+    const pending = deferred();
+    searchDocuments.mockReturnValueOnce(pending.promise);
+    const { result } = renderHook(() => useSearch("phenotypes"));
+
+    await type(result, "lung");
+    act(() => result.current.handleKeyDown({ key: "Escape", preventDefault: jest.fn() }));
+    expect(result.current.isOpen).toBe(false);
+
+    await act(async () => pending.resolve([{ _id: "UBERON/0002048" }]));
+    expect(result.current.isOpen).toBe(false);
+    expect(result.current.results).toHaveLength(1);
+  });
+
   it("aborts the previous request when the term changes", async () => {
     searchDocuments.mockReturnValue(new Promise(() => {}));
     const { result } = renderHook(() => useSearch("phenotypes"));
