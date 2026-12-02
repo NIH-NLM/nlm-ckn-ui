@@ -107,6 +107,8 @@ const useSearch = (graphType) => {
   const handleKeyDown = useCallback(
     (e) => {
       if (!isOpen || results.length === 0) return;
+      // While loading, `results` still holds the previous query's matches.
+      if (isLoading && (e.key === "ArrowDown" || e.key === "ArrowUp")) return;
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -120,7 +122,7 @@ const useSearch = (graphType) => {
         setHighlightedIndex(-1);
       }
     },
-    [isOpen, results],
+    [isOpen, isLoading, results],
   );
 
   return {
