@@ -114,6 +114,25 @@ test("exact match appears first when backend returns correctly sorted results", 
   expect(filterErrorsContaining(await getCollectedErrors(page), "split").length).toBe(0);
 });
 
+// The list renders 20 rows and adds more as it is scrolled to its end.
+test("scrolling the dropdown reaches every result", async ({ page }) => {
+  const results = Array.from({ length: 50 }, (_, i) => doc(`${i}`, `lung ${i}`));
+  await page.route("**/arango_api/search/", (route) => route.fulfill({ json: results }));
+
+  await page.goto("/");
+  await page.getByPlaceholder("Search NLM-CKN...").fill("lung");
+
+  const rows = page.locator(".unified-search-results-list .result-item-row-link");
+  await expect(rows).toHaveCount(20);
+  await rows.first().hover();
+  for (const count of [40, 50]) {
+    await page.mouse.wheel(0, 5000);
+    await expect(rows).toHaveCount(count);
+  }
+  await page.mouse.wheel(0, 5000);
+  await expect(rows.last()).toBeInViewport();
+});
+
 test("a failing search shows the failure message", async ({ page }) => {
   await page.route("**/arango_api/search/", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
@@ -122,5 +141,11 @@ test("a failing search shows the failure message", async ({ page }) => {
   await page.goto("/");
   await page.getByPlaceholder("Search NLM-CKN...").fill("lung");
 
-  await expect(page.getByText("Search failed. Try again.")).toBeVisible();
+  await expect(
+    page.locator(".no-results-message", { hasText: "Search failed. Try again." }),
+  ).toBeVisible();
+  // The same text is announced to screen readers.
+  await expect(
+    page.getByRole("status").filter({ hasText: "Search failed. Try again." }),
+  ).toHaveCount(1);
 });

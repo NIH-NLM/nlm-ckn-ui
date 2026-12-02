@@ -59,6 +59,26 @@ describe("useSearch", () => {
     expect(result.current.isOpen).toBe(true);
   });
 
+  it("ignores arrow keys while loading, so a hidden old result cannot be picked", async () => {
+    const second = deferred();
+    searchDocuments
+      .mockResolvedValueOnce([{ _id: "CL/0000084" }])
+      .mockReturnValueOnce(second.promise);
+    const { result } = renderHook(() => useSearch("phenotypes"));
+    const press = (key) =>
+      act(() => result.current.handleKeyDown({ key, preventDefault: jest.fn() }));
+
+    await type(result, "t cell");
+    await type(result, "lung");
+    press("ArrowDown");
+    press("ArrowUp");
+    expect(result.current.highlightedIndex).toBe(-1);
+
+    await act(async () => second.resolve([{ _id: "UBERON/0002048" }]));
+    press("ArrowDown");
+    expect(result.current.highlightedIndex).toBe(0);
+  });
+
   it("aborts the previous request when the term changes", async () => {
     searchDocuments.mockReturnValue(new Promise(() => {}));
     const { result } = renderHook(() => useSearch("phenotypes"));
