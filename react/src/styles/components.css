@@ -69,8 +69,7 @@
   border-radius: 0 0 8px 8px;
   box-shadow: var(--shadow-md);
   z-index: 1000;
-  max-height: 300px;
-  overflow-y: auto;
+  overflow: hidden;
 
   opacity: 0;
   transform: translateY(-10px);
@@ -111,8 +110,11 @@
   color: var(--color-focus);
 }
 
+/* The list is the scroll container: its onScroll loads more rows. */
 .unified-search-results-list {
   padding: 5px 0;
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .result-item-row-link {
