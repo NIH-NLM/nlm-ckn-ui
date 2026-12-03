@@ -101,6 +101,24 @@ describe("Legacy sunburst/tree redirects", () => {
       </Provider>,
     );
 
+  // /tree renders the real Tree, whose d3 transitions animate <g transform>.
+  // d3-interpolate reads SVGElement.transform.baseVal, which jsdom lacks, so
+  // the first animation frame after the tree mounts throws -- and fails this
+  // test whenever that frame lands before it finishes. Stub it as the Tree
+  // tests do; positions are not asserted here.
+  beforeAll(() => {
+    Object.defineProperty(SVGElement.prototype, "transform", {
+      configurable: true,
+      get() {
+        return { baseVal: { consolidate: () => null } };
+      },
+    });
+  });
+
+  afterAll(() => {
+    delete SVGElement.prototype.transform;
+  });
+
   beforeEach(() => {
     // AppRoutes lands on /browse, which fetches its own hierarchy data. The
     // redirect target is all this test cares about, so answer with a
