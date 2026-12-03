@@ -181,6 +181,22 @@ test("arrow keys and Enter open a result from the search box", async ({ page }) 
   await expect(page).toHaveURL(new RegExp(`${expectedHashForDocument(LUNG_ID)}$`));
 });
 
+test("Shift+Enter adds the highlighted result to the graph", async ({ page }) => {
+  await page.route("**/arango_api/search/", (route) =>
+    route.fulfill({ json: [doc("0002", "lung cancer"), doc("0001", "lung")] }),
+  );
+
+  await page.goto("/");
+  const input = page.getByRole("combobox");
+  await input.fill("lung");
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await input.press("ArrowDown");
+  await input.press("Shift+Enter");
+  await expect(page.getByText("Added as origin.")).toBeVisible();
+  await expect(page.locator(".highlighted .add-to-graph-button")).toHaveClass(/added/);
+  await expect(page).not.toHaveURL(/collections/);
+});
+
 test("a failing search shows the failure message", async ({ page }) => {
   await page.route("**/arango_api/search/", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),

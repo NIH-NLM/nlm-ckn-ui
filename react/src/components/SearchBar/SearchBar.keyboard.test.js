@@ -2,7 +2,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import SearchBar from "./SearchBar";
 
-jest.mock("../AddToGraphButton", () => () => null);
+const mockAdd = jest.fn();
+jest.mock("../AddToGraphButton", () => ({
+  __esModule: true,
+  default: () => null,
+  useOriginNodes: () => ({ add: mockAdd }),
+}));
 
 const results = Array.from({ length: 25 }, (_, i) => ({ _id: `CL/${i}`, label: `cell ${i}` }));
 
@@ -32,13 +37,14 @@ const renderBar = (overrides = {}) => {
   return { search, update: (props) => rerender(ui(props)) };
 };
 
-const press = (key, init) =>
-  fireEvent.keyDown(screen.getByPlaceholderText("Search NLM-CKN..."), { key, ...init });
+const input = () => screen.getByRole("combobox");
+const press = (key, init) => fireEvent.keyDown(input(), { key, ...init });
 const path = () => screen.getByTestId("path").textContent;
-const row = (name) => screen.getByText(name).closest("button.result-item-row-link");
+const row = (name) => screen.getByText(name).closest(".result-item-row-link");
 
 describe("SearchBar keyboard navigation", () => {
   beforeEach(() => {
+    mockAdd.mockReset();
     Element.prototype.scrollIntoView = jest.fn();
   });
 
@@ -94,5 +100,69 @@ describe("SearchBar keyboard navigation", () => {
     expect(Element.prototype.scrollIntoView.mock.instances).toEqual([row("cell 24")]);
     update({ highlightedIndex: 0 });
     expect(screen.getByText("cell 24")).toBeInTheDocument();
+  });
+
+  it("is a combobox that controls a listbox of options", () => {
+    renderBar();
+    const listbox = screen.getByRole("listbox", { name: "Search results" });
+    expect(input()).toHaveAttribute("aria-expanded", "true");
+    expect(input()).toHaveAttribute("aria-autocomplete", "list");
+    expect(input()).toHaveAttribute("aria-controls", listbox.id);
+    expect(screen.getAllByRole("option")).toHaveLength(20);
+    expect(input()).toHaveAccessibleDescription(/Shift\+Enter adds it to the graph/);
+    expect(input()).toHaveAttribute("aria-keyshortcuts", "Shift+Enter");
+    expect(input()).toHaveAccessibleName("Search");
+  });
+
+  it("points aria-activedescendant at the highlighted option", () => {
+    const { update } = renderBar();
+    expect(input()).not.toHaveAttribute("aria-activedescendant");
+    update({ highlightedIndex: 1 });
+    const option = screen.getByRole("option", { name: "cell 1" });
+    expect(input()).toHaveAttribute("aria-activedescendant", option.id);
+    expect(option).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("option", { name: "cell 0" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+  });
+
+  it("is collapsed with no active option while the dropdown is closed", () => {
+    renderBar({ isOpen: false, highlightedIndex: 1 });
+    expect(input()).toHaveAttribute("aria-expanded", "false");
+    expect(input()).not.toHaveAttribute("aria-activedescendant");
+  });
+
+  it("keeps the row's actions outside the option, the tab order and the accessibility tree", () => {
+    renderBar();
+    const actions = row("cell 0").querySelector(".item-meta-actions");
+    expect(actions).toHaveAttribute("aria-hidden", "true");
+    expect(actions.querySelector("a")).toHaveAttribute("tabindex", "-1");
+    expect(screen.getByRole("option", { name: "cell 0" })).not.toContainElement(actions);
+    expect(screen.getByRole("listbox")).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("adds the highlighted result to the graph on Shift+Enter and stays open", () => {
+    const { search } = renderBar({ highlightedIndex: 3 });
+    press("Enter", { shiftKey: true });
+    expect(mockAdd).toHaveBeenCalledWith("CL/3");
+    expect(path()).toBe("/");
+    expect(search.setIsOpen).not.toHaveBeenCalled();
+  });
+
+  it("adds the first result on Shift+Enter when none is highlighted", () => {
+    renderBar();
+    press("Enter", { shiftKey: true });
+    expect(mockAdd).toHaveBeenCalledWith("CL/0");
+  });
+
+  it.each([
+    ["loading", { isLoading: true }, {}],
+    ["closed", { isOpen: false }, {}],
+    ["composing text (IME)", {}, { isComposing: true }],
+  ])("ignores Shift+Enter while %s", (_, overrides, init) => {
+    renderBar(overrides);
+    press("Enter", { shiftKey: true, ...init });
+    expect(mockAdd).not.toHaveBeenCalled();
   });
 });

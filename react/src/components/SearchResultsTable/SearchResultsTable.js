@@ -7,13 +7,16 @@ import { getColorForCollection } from "utils";
 
 /**
  * SearchResultsTable component.
- * Displays a list of search results.
+ * Displays a list of search results as the listbox of the search combobox.
  */
+
 const SearchResultsTable = ({
   searchResults,
   isLoading = false,
   error = false,
   highlightedIndex = -1,
+  listboxId,
+  optionId = () => undefined,
 }) => {
   const navigate = useNavigate();
   const collectionMaps = useMemo(() => new Map(collMaps.maps), []);
@@ -60,7 +63,17 @@ const SearchResultsTable = ({
   }
 
   return (
-    <div ref={listRef} className="unified-search-results-list" onScroll={handleScroll}>
+    <div
+      ref={listRef}
+      id={listboxId}
+      role="listbox"
+      aria-label="Search results"
+      // Browsers put a scrollable element in the tab order; the combobox
+      // input already moves through the list.
+      tabIndex={-1}
+      className="unified-search-results-list"
+      onScroll={handleScroll}
+    >
       {searchResults.slice(0, visibleCount).map((item, index) => {
         let collectionKey = "";
         let collectionDisplayName = "Unknown";
@@ -100,17 +113,28 @@ const SearchResultsTable = ({
           : "var(--color-text, #212121)";
 
         return (
-          <button
-            type="button"
+          // The row is the pointer target. Keys reach the option through the
+          // combobox input (aria-activedescendant), so nothing here takes focus,
+          // and the actions sit beside the option because an option may not
+          // contain controls.
+          // biome-ignore lint/a11y/useKeyWithClickEvents: see above
+          // biome-ignore lint/a11y/noStaticElementInteractions: see above
+          <div
             key={item._id || index}
             ref={index === highlightedIndex ? highlightedRef : null}
             className={`result-item-row-link ${index === highlightedIndex ? "highlighted" : ""}`}
             onClick={() => navigate(`/collections/${item._id}`)}
           >
-            <div className="item-label-area">
+            {/* biome-ignore lint/a11y/useFocusableInteractive: see above */}
+            <div
+              role="option"
+              id={optionId(index)}
+              aria-selected={index === highlightedIndex}
+              className="item-label-area"
+            >
               <NodeLabel item={item} />
             </div>
-            <div className="item-meta-actions">
+            <div className="item-meta-actions" aria-hidden="true">
               <Link
                 to={`/collections/${collectionKey}`}
                 className="item-collection-tag"
@@ -120,13 +144,13 @@ const SearchResultsTable = ({
                   textDecoration: "none",
                 }}
                 onClick={(e) => e.stopPropagation()}
-                aria-label={`View collection ${collectionDisplayName}`}
+                tabIndex={-1}
               >
                 {collectionDisplayName}
               </Link>
-              <AddToGraphButton nodeId={item._id} />
+              <AddToGraphButton nodeId={item._id} tabIndex={-1} />
             </div>
-          </button>
+          </div>
         );
       })}
     </div>
