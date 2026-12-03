@@ -1,7 +1,7 @@
 import collMaps from "assets/nlm-ckn-collection-maps.json";
 import AddToGraphButton from "components/AddToGraphButton";
 import NodeLabel from "components/NodeLabel";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getColorForCollection } from "utils";
 
@@ -9,7 +9,12 @@ import { getColorForCollection } from "utils";
  * SearchResultsTable component.
  * Displays a list of search results.
  */
-const SearchResultsTable = ({ searchResults, isLoading = false, error = false }) => {
+const SearchResultsTable = ({
+  searchResults,
+  isLoading = false,
+  error = false,
+  highlightedIndex = -1,
+}) => {
   const navigate = useNavigate();
   const collectionMaps = useMemo(() => new Map(collMaps.maps), []);
   const expandAmount = 20;
@@ -24,6 +29,16 @@ const SearchResultsTable = ({ searchResults, isLoading = false, error = false })
     // jsdom has no scrollTo. Instant: every element scrolls smoothly by default.
     listRef.current?.scrollTo?.({ top: 0, behavior: "instant" });
   }, [searchResults]);
+
+  // The highlight can move past the rows shown so far; show up to it.
+  const highlightedRef = useRef(null);
+  const visibleCount = Math.max(displayLimit, highlightedIndex + 1);
+  useEffect(() => {
+    if (highlightedIndex < 0) return;
+    setDisplayLimit((limit) => Math.max(limit, highlightedIndex + 1));
+    // Instant: the app's smooth scrolling falls behind a held arrow key.
+    highlightedRef.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [highlightedIndex]);
 
   const handleScroll = (e) => {
     const { scrollTop, scrollHeight, clientHeight } = e.target;
@@ -46,7 +61,7 @@ const SearchResultsTable = ({ searchResults, isLoading = false, error = false })
 
   return (
     <div ref={listRef} className="unified-search-results-list" onScroll={handleScroll}>
-      {searchResults.slice(0, displayLimit).map((item, index) => {
+      {searchResults.slice(0, visibleCount).map((item, index) => {
         let collectionKey = "";
         let collectionDisplayName = "Unknown";
 
@@ -88,7 +103,8 @@ const SearchResultsTable = ({ searchResults, isLoading = false, error = false })
           <button
             type="button"
             key={item._id || index}
-            className="result-item-row-link"
+            ref={index === highlightedIndex ? highlightedRef : null}
+            className={`result-item-row-link ${index === highlightedIndex ? "highlighted" : ""}`}
             onClick={() => navigate(`/collections/${item._id}`)}
           >
             <div className="item-label-area">
