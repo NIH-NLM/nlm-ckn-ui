@@ -3,6 +3,7 @@ import SearchResultsTable from "components/SearchResultsTable";
 import { GraphContext } from "contexts";
 import { useSearch } from "hooks";
 import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
 
 // Material Symbols "search", exported from Figma (683:5597). Fill follows the
 // CSS `color` property so each host can set its own tone.
@@ -20,8 +21,35 @@ const SearchIcon = () => (
 
 // Presentational bar driven by a provided search object (from useSearch).
 const SearchBarView = ({ placeholder, search }) => {
-  const { query, setQuery, results, isOpen, setIsOpen, isLoading, error, containerRef } = search;
+  const {
+    query,
+    setQuery,
+    results,
+    isOpen,
+    setIsOpen,
+    isLoading,
+    error,
+    highlightedIndex,
+    handleKeyDown: handleSearchKeyDown,
+    containerRef,
+  } = search;
+  const navigate = useNavigate();
   const shouldDropdownBeVisible = isOpen && query.trim() !== "";
+
+  // Enter opens the highlighted result, or the first one if none is highlighted.
+  const handleKeyDown = (e) => {
+    if (e.key !== "Enter") {
+      handleSearchKeyDown(e);
+      return;
+    }
+    // An Enter that confirms IME text (e.g. Japanese) is not a selection.
+    if (e.nativeEvent.isComposing || isLoading || !shouldDropdownBeVisible) return;
+    const selected = results[Math.max(highlightedIndex, 0)];
+    if (!selected) return;
+    e.preventDefault();
+    setIsOpen(false);
+    navigate(`/collections/${selected._id}`);
+  };
 
   return (
     <div className="search-component-wrapper" ref={containerRef}>
@@ -33,13 +61,19 @@ const SearchBarView = ({ placeholder, search }) => {
             placeholder={placeholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
             onFocus={() => setIsOpen(true)}
           />
           <SearchIcon />
         </div>
         <SearchAnnouncement query={query} results={results} isLoading={isLoading} error={error} />
         <div className={`search-results-dropdown ${shouldDropdownBeVisible ? "show" : ""}`}>
-          <SearchResultsTable searchResults={results} isLoading={isLoading} error={error} />
+          <SearchResultsTable
+            searchResults={results}
+            isLoading={isLoading}
+            error={error}
+            highlightedIndex={highlightedIndex}
+          />
         </div>
       </div>
     </div>

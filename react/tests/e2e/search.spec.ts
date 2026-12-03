@@ -155,6 +155,32 @@ test("a new search shows its results from the top", async ({ page }) => {
   await expect(rows).toHaveCount(20);
 });
 
+test("arrow keys and Enter open a result from the search box", async ({ page }) => {
+  await page.route("**/arango_api/search/", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([doc("0002", "lung cancer"), doc("0001", "lung")]),
+    }),
+  );
+
+  await page.goto("/");
+  const input = page.getByPlaceholder("Search NLM-CKN...");
+  await input.fill("lung");
+  await expect(page.locator(".result-item-row-link")).toHaveCount(2);
+  await input.press("Escape");
+  await expect(page.locator(".result-item-row-link").first()).toBeHidden();
+
+  await input.fill("lung ");
+  await expect(page.locator(".result-item-row-link").first()).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "2 results" })).toHaveCount(1);
+  await input.press("ArrowDown");
+  await input.press("ArrowDown");
+  await expect(page.locator(".result-item-row-link.highlighted")).toContainText("lung");
+  await input.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`${expectedHashForDocument(LUNG_ID)}$`));
+});
+
 test("a failing search shows the failure message", async ({ page }) => {
   await page.route("**/arango_api/search/", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),

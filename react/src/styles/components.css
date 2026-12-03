@@ -140,8 +140,13 @@
   border-bottom: none;
 }
 
-.result-item-row-link:hover {
+.result-item-row-link:hover,
+.result-item-row-link.highlighted {
   background-color: var(--color-light-bg);
+}
+
+.result-item-row-link.highlighted {
+  box-shadow: inset 3px 0 0 var(--color-focus);
 }
 
 /* Tables */
