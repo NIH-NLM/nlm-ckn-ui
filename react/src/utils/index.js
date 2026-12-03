@@ -49,6 +49,8 @@ export {
   resolvePresetLabelStates,
 } from "./graph";
 export { captureGraphThumbnail } from "./graphThumbnail";
+// Search result highlighting
+export { highlightMatch } from "./highlightMatch";
 // Path-keying for DAG hierarchy positions (tree + sunburst)
 export { pathKey } from "./paths";
 // Platform utilities

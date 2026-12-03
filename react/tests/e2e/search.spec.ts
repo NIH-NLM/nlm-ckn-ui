@@ -55,6 +55,7 @@ test('searching "lung" navigates to lung page', async ({ page }) => {
   const firstResult = page.locator(".unified-search-results-list .result-item-row-link").first();
   await expect(firstResult).toBeVisible();
   await expect(firstResult).toContainText("lung");
+  await expect(firstResult.locator("mark")).toHaveText("lung");
 
   // Verify no "split of undefined" errors occurred
   expect(filterErrorsContaining(await getCollectedErrors(page), "split").length).toBe(0);
