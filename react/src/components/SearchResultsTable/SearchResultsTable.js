@@ -17,6 +17,7 @@ const SearchResultsTable = ({
   highlightedIndex = -1,
   listboxId,
   optionId = () => undefined,
+  query = "",
 }) => {
   const navigate = useNavigate();
   const collectionMaps = useMemo(() => new Map(collMaps.maps), []);
@@ -132,7 +133,7 @@ const SearchResultsTable = ({
               aria-selected={index === highlightedIndex}
               className="item-label-area"
             >
-              <NodeLabel item={item} />
+              <NodeLabel item={item} highlight={query} />
             </div>
             <div className="item-meta-actions" aria-hidden="true">
               <Link

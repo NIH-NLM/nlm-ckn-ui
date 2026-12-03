@@ -136,6 +136,13 @@
   width: 100%;
 }
 
+/* The part of a result's label that matches the query. */
+.result-item-row-link mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+
 .result-item-row-link:last-child {
   border-bottom: none;
 }

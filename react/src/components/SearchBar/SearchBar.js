@@ -101,6 +101,7 @@ const SearchBarView = ({ placeholder, search }) => {
             highlightedIndex={highlightedIndex}
             listboxId={listboxId}
             optionId={optionId}
+            query={query}
           />
         </div>
       </div>

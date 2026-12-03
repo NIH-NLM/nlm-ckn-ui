@@ -38,4 +38,13 @@ describe("NodeLabel", () => {
     expect(container).toHaveTextContent(/^Cell Set Dataset: Lake \(2023\) Nature/);
     expect(screen.getByText("Reference")).toBeInTheDocument();
   });
+
+  it("marks the highlighted query without changing the text", () => {
+    const { container } = render(<NodeLabel item={csd()} highlight="kidney" />);
+    expect(container).toHaveTextContent('Lake (2023) Nature - "Kidney atlas" for kidney');
+    expect([...container.querySelectorAll("mark")].map((m) => m.textContent)).toEqual([
+      "Kidney",
+      "kidney",
+    ]);
+  });
 });
