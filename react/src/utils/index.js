@@ -13,6 +13,7 @@ export {
   getFilterableEdgeFields,
   getLabel,
   getLinkSourceText,
+  getMatchReason,
   getNodeExternalUrl,
   getNodeLabel,
   getSectionedFields,

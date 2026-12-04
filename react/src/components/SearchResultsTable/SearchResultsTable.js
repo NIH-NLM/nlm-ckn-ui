@@ -1,9 +1,9 @@
 import collMaps from "assets/nlm-ckn-collection-maps.json";
 import AddToGraphButton from "components/AddToGraphButton";
 import NodeLabel from "components/NodeLabel";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getColorForCollection } from "utils";
+import { getColorForCollection, getMatchReason } from "utils";
 
 /**
  * SearchResultsTable component.
@@ -25,6 +25,7 @@ const SearchResultsTable = ({
   const [displayLimit, setDisplayLimit] = useState(expandAmount);
 
   const listRef = useRef(null);
+  const reasonIdPrefix = useId();
 
   // Before paint, so the new results never show at the old scroll position.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset display when results change
@@ -113,6 +114,9 @@ const SearchResultsTable = ({
           ? "var(--color-text-on-dark, #ffffff)"
           : "var(--color-text, #212121)";
 
+        const reason = getMatchReason(item);
+        const reasonId = `${reasonIdPrefix}-reason-${index}`;
+
         return (
           // The row is the pointer target. Keys reach the option through the
           // combobox input (aria-activedescendant), so nothing here takes focus,
@@ -126,14 +130,22 @@ const SearchResultsTable = ({
             className={`result-item-row-link ${index === highlightedIndex ? "highlighted" : ""}`}
             onClick={() => navigate(`/collections/${item._id}`)}
           >
-            {/* biome-ignore lint/a11y/useFocusableInteractive: see above */}
-            <div
-              role="option"
-              id={optionId(index)}
-              aria-selected={index === highlightedIndex}
-              className="item-label-area"
-            >
-              <NodeLabel item={item} highlight={query} />
+            <div className="item-text">
+              {/* biome-ignore lint/a11y/useFocusableInteractive: see above */}
+              <div
+                role="option"
+                id={optionId(index)}
+                aria-selected={index === highlightedIndex}
+                aria-describedby={reason ? reasonId : undefined}
+                className="item-label-area"
+              >
+                <NodeLabel item={item} highlight={query} />
+              </div>
+              {reason && (
+                <div id={reasonId} className="item-match-reason">
+                  {reason}
+                </div>
+              )}
             </div>
             <div className="item-meta-actions" aria-hidden="true">
               <Link

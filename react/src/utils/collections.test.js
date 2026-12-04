@@ -2,6 +2,7 @@ import {
   getBadges,
   getDisplayFields,
   getLabel,
+  getMatchReason,
   getSectionedFields,
   getTitle,
   getUrl,
@@ -518,5 +519,78 @@ describe("getBadges", () => {
 
   it.each([["False"], [false], [undefined], [null]])("returns no badges for %p", (value) => {
     expect(getBadges(csd({ is_reference_dataset: value }))).toEqual([]);
+  });
+});
+
+describe("getMatchReason", () => {
+  const match = (tier, field, value) => ({ _match: { tier, field, value } });
+  const tCell = { _id: "CL/0000084", label: "T cell" };
+  const btla = { _id: "PR/Q7Z6A9", gene_symbol: "BTLA", label: "B- and T-lymphocyte attenuator" };
+
+  it.each([
+    [
+      "a synonym",
+      { ...tCell, ...match("synonym", "hasExactSynonym", "T-lymphocyte") },
+      "Synonym: T-lymphocyte",
+    ],
+    [
+      "an identifier field",
+      {
+        _id: "CHEMBL/4298128",
+        label: "elexacaftor",
+        ...match("identifier", "uniprot_id", "P13569"),
+      },
+      "UniProt ID: P13569",
+    ],
+    [
+      "a label field the row does not show",
+      { ...btla, ...match("label", "label", btla.label) },
+      "Protein name: B- and T-lymphocyte attenuator",
+    ],
+    [
+      "the node's own ID",
+      { _id: "UBERON/0002048", label: "lung", ...match("identifier", "_search", "UBERON_0002048") },
+      "UBERON:0002048",
+    ],
+    [
+      "the label shown, in an ontology",
+      { ...tCell, ...match("label", "label", "T cell") },
+      "CL:0000084",
+    ],
+    [
+      "a synonym the label already shows",
+      { ...tCell, ...match("synonym", "hasExactSynonym", "T-cell") },
+      "CL:0000084",
+    ],
+    [
+      "no reason, in an ontology",
+      { _id: "MONDO/0008903", label: "lung cancer", _match: null },
+      "MONDO:0008903",
+    ],
+    ["no _match, in an ontology", { ...btla }, "PR:Q7Z6A9"],
+  ])("explains %s", (_case, item, expected) => {
+    expect(getMatchReason(item)).toBe(expected);
+  });
+
+  it.each([
+    [
+      "the label shown, outside the ontologies",
+      {
+        _id: "GS/CFTR",
+        _key: "CFTR",
+        gene_symbol: "CFTR",
+        ...match("label", "gene_symbol", "CFTR"),
+      },
+    ],
+    [
+      "a label shown reformatted",
+      { _id: "BMC/h3hq", markers: "CFTR,SLC4A4", ...match("label", "markers", "CFTR,SLC4A4") },
+    ],
+    ["a cell set with no reason", { _id: "CS/p0e7fm2zj8gd", _match: null }],
+    ["GO, linked to QuickGO not a PURL", { _id: "GO/0008150" }],
+    ["a collection with no URL config", { _id: "edges/1" }],
+    ["an item with no _id", {}],
+  ])("says nothing for %s", (_case, item) => {
+    expect(getMatchReason(item)).toBeNull();
   });
 });

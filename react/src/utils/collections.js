@@ -447,6 +447,38 @@ export const getCollectionFields = (collection) => {
 };
 
 /**
+ * Say why a search result matched, as a line to show under its label.
+ *
+ * Reads `_match`, the search API's {tier, field, value} for the field that
+ * matched (null or absent when none can say). When the row's label does not
+ * already show the matched value (ignoring case and punctuation), the line
+ * names the field and value: "Synonym: T-lymphocyte", "UniProt ID: P13569",
+ * or a protein's full name under its gene symbol. Otherwise a result from an
+ * OBO ontology (one linked to a purl.obolibrary.org page) shows its CURIE,
+ * e.g. "CL:0000084", which also answers a match on the node's own ID.
+ * @param {object} item - A search result.
+ * @returns {string|null} The line, or null for nothing to say.
+ */
+export const getMatchReason = (item) => {
+  const [collection, key] = item._id?.split("/") ?? [];
+  const config = collectionConfigMap.get(collection);
+  const match = item._match;
+  const field = config?.individual_fields?.find((f) => f.field_to_display === match?.field);
+  const plain = (text) =>
+    String(text)
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, "");
+  if (field && !plain(getLabel(item)).includes(plain(match.value))) {
+    const name = match.tier === "synonym" ? "Synonym" : field.display_field_as;
+    return `${name}: ${match.value}`;
+  }
+  const isOntology = config?.individual_urls?.some(
+    (url) => url.field_to_use === "_id" && url.individual_url.includes("purl.obolibrary.org"),
+  );
+  return isOntology ? `${collection}:${key}` : null;
+};
+
+/**
  * Get the display label for a node using the collection's individual_labels config.
  * Tries each field in order until one has a value.
  *
