@@ -143,6 +143,17 @@
   font-weight: 700;
 }
 
+/* The label, and under it why the result matched. */
+.item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-match-reason {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .result-item-row-link:last-child {
   border-bottom: none;
 }

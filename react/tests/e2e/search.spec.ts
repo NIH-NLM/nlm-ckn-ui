@@ -198,6 +198,33 @@ test("Shift+Enter adds the highlighted result to the graph", async ({ page }) =>
   await expect(page).not.toHaveURL(/collections/);
 });
 
+test("each result says why it matched", async ({ page }) => {
+  const match = (tier: string, field: string, value: string) => ({ tier, field, value });
+  await page.route("**/arango_api/search/", (route) =>
+    route.fulfill({
+      json: [
+        {
+          _id: "CL/0000084",
+          label: "T cell",
+          _match: match("identifier", "_search", "CL:0000084"),
+        },
+        {
+          _id: "CL/0000625",
+          label: "CD8-positive, alpha-beta T cell",
+          _match: match("synonym", "hasExactSynonym", "CD8+ T cell"),
+        },
+      ],
+    }),
+  );
+
+  await page.goto("/");
+  await page.getByRole("combobox").fill("CL:0000084");
+  await expect(
+    page.getByRole("option", { name: "T cell", exact: true }),
+  ).toHaveAccessibleDescription("CL:0000084");
+  await expect(page.getByText("Synonym: CD8+ T cell")).toBeVisible();
+});
+
 test("a failing search shows the failure message", async ({ page }) => {
   await page.route("**/arango_api/search/", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),

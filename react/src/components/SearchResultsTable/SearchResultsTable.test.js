@@ -29,6 +29,7 @@ jest.mock("../../utils", () => {
     getLabel: (item) => item.label || item._id,
     getBadges: () => [],
     getColorForCollection: jest.fn(() => "#336699"),
+    getMatchReason: (item) => item.reason ?? null,
   };
 });
 
@@ -113,5 +114,17 @@ describe("SearchResultsTable", () => {
     // Collection tags should show display names
     expect(screen.getAllByText("Cell Types").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Gene Ontology").length).toBeGreaterThan(0);
+  });
+
+  test("says why a result matched, as the option's description", () => {
+    const results = [
+      { _id: "CL/0", label: "T cell", reason: "Synonym: T-lymphocyte" },
+      { _id: "GO/2", label: "Carrot" },
+    ];
+    renderWithProviders(<SearchResultsTable searchResults={results} listboxId="list" />);
+
+    const option = screen.getByRole("option", { name: "T cell" });
+    expect(option).toHaveAccessibleDescription("Synonym: T-lymphocyte");
+    expect(screen.getByRole("option", { name: "Carrot" })).not.toHaveAttribute("aria-describedby");
   });
 });
