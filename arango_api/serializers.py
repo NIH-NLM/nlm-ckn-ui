@@ -356,6 +356,11 @@ class PhaseSerializer(serializers.Serializer):
     originCollection = serializers.CharField(
         required=False, allow_null=True, default=None
     )
+    # How many of originCollection's nodes a collection-origin phase starts
+    # from. None lets workflow_service apply its default cap.
+    originLimit = serializers.IntegerField(
+        required=False, allow_null=True, default=None, min_value=1
+    )
     previousPhaseId = serializers.CharField(
         required=False, allow_null=True, default=None
     )

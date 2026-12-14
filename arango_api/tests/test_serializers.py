@@ -18,8 +18,10 @@ from arango_api.serializers import (
     EdgeFilterOptionsSerializer,
     GraphRequestSerializer,
     GraphTraversalSerializer,
+    PhaseSerializer,
     SearchRequestSerializer,
     ShortestPathsSerializer,
+    WorkflowExecuteSerializer,
 )
 
 
@@ -399,3 +401,45 @@ class DocumentsRequestSerializerTestCase(SimpleTestCase):
     def test_empty_document_ids_rejected(self):
         serializer = DocumentsRequestSerializer(data={"document_ids": []})
         self.assertFalse(serializer.is_valid())
+
+
+class PhaseSerializerTestCase(SimpleTestCase):
+    """Tests for workflow phase validation."""
+
+    def _phase(self, **extra):
+        return {
+            "id": "p1",
+            "originSource": "collection",
+            "originCollection": "MONDO",
+            **extra,
+        }
+
+    def test_origin_limit_survives_validation(self):
+        serializer = PhaseSerializer(data=self._phase(originLimit=1_000_000))
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(serializer.validated_data["originLimit"], 1_000_000)
+
+    def test_missing_origin_limit_is_none(self):
+        serializer = PhaseSerializer(data=self._phase())
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertIsNone(serializer.validated_data["originLimit"])
+
+    def test_null_origin_limit_accepted(self):
+        serializer = PhaseSerializer(data=self._phase(originLimit=None))
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertIsNone(serializer.validated_data["originLimit"])
+
+    def test_non_positive_origin_limit_rejected(self):
+        for limit in (0, -5):
+            with self.subTest(limit=limit):
+                serializer = PhaseSerializer(data=self._phase(originLimit=limit))
+                self.assertFalse(serializer.is_valid())
+                self.assertIn("originLimit", serializer.errors)
+
+    def test_workflow_request_keeps_origin_limit(self):
+        serializer = WorkflowExecuteSerializer(
+            data={"phases": [self._phase(originLimit=1_000_000)]}
+        )
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        phase = serializer.validated_data["phases"][0]
+        self.assertEqual(phase["originLimit"], 1_000_000)
