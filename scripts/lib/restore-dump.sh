@@ -16,7 +16,7 @@
 #
 # The password comes from ARANGO_PASSWORD. The arangorestore and curl calls
 # below still pass it on their command lines, as load-dump-local.sh always has.
-# ARANGO_IMAGE selects the image that runs arangorestore (default arangodb:latest).
+# ARANGO_IMAGE selects the image that runs arangorestore (default arangodb:3.12).
 # ==============================================================================
 
 set -euo pipefail
@@ -31,7 +31,7 @@ DUMP_DIR="$(cd -- "$DUMP_DIR" && pwd)"
 PORT="$2"
 S3_URI="$3"
 PW="${ARANGO_PASSWORD:?ARANGO_PASSWORD must be set}"
-IMAGE="${ARANGO_IMAGE:-arangodb:latest}"
+IMAGE="${ARANGO_IMAGE:-arangodb:3.12}"
 
 # 3. Restore all databases (Cell-KN-Ontologies, Cell-KN-Phenotypes, _system).
 #    Reach the host-published port via host.docker.internal so this works on
