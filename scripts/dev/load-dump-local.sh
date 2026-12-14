@@ -49,9 +49,9 @@ else CONTAINER="arango-ckn-$PORT"; fi
 # v1.5.0-rc.1 — pointing at it silently loads stale data under a current-looking
 # version string.
 BUCKET="nlm-ckn-arangodb-data-952291113202"
-# Pinnable for reproducibility: golden dumps are produced against a specific
-# ArangoDB; override with ARANGO_IMAGE if a future major version breaks restore.
-IMAGE="${ARANGO_IMAGE:-arangodb:latest}"
+# Same series as deploy (deploy-dataset.sh, docker-compose.yml), so a local
+# restore behaves like the deployed one; override with ARANGO_IMAGE.
+IMAGE="${ARANGO_IMAGE:-arangodb:3.12}"
 PW=$(grep -m1 -E '^ARANGO_DB_PASSWORD=' .env | cut -d= -f2-)
 [ -n "$PW" ] || { echo "ERROR: ARANGO_DB_PASSWORD not found in .env"; exit 1; }
 
