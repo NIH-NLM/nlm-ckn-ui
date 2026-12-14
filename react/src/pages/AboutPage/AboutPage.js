@@ -25,6 +25,19 @@ const AboutPage = () => {
             The graph integrates single cell genomics experimental data with other information
             sources about cells, tissues, biomarkers, pathways, drugs, diseases.
           </p>
+          <p>
+            Read the NLM-CKN manuscript preprint on bioRxiv:{" "}
+            <a
+              className="external-link"
+              href="https://www.biorxiv.org/content/10.64898/2026.10.30.763199v1"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              A trustworthy semantic knowledge network linking data-driven cell phenotypes to
+              diseases and drugs
+            </a>
+            .
+          </p>
         </div>
 
         <hr className="section-divider" />
