@@ -1,8 +1,15 @@
+import NodeLabel from "components/NodeLabel";
 import SearchAnnouncement from "components/SearchAnnouncement";
 import { DEFAULT_GRAPH_TYPE } from "constants/index";
 import { useSearch, useSearchCombobox } from "hooks";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { getCollectionColor, getCollectionDisplayName, getLabel } from "utils";
+import {
+  collectionBadgeStyle,
+  getCollectionColor,
+  getCollectionDisplayName,
+  getLabel,
+  getMatchReason,
+} from "utils";
 
 const NodeSearchInput = ({ onSelectNode, existingNodeIds = [] }) => {
   const search = useSearch(DEFAULT_GRAPH_TYPE);
@@ -81,6 +88,8 @@ const NodeSearchInput = ({ onSelectNode, existingNodeIds = [] }) => {
                 const color = getCollectionColor(nodeId);
                 const collectionName = getCollectionDisplayName(nodeId?.split("/")[0] || "");
                 const label = getLabel(item);
+                const reason = getMatchReason(item);
+                const reasonId = `${optionId(index)}-reason`;
                 return (
                   // Keys reach the option through the combobox input
                   // (aria-activedescendant), so the option never takes focus.
@@ -93,21 +102,26 @@ const NodeSearchInput = ({ onSelectNode, existingNodeIds = [] }) => {
                     role="option"
                     aria-selected={index === highlightedIndex}
                     aria-disabled={alreadyAdded}
+                    aria-describedby={reason ? reasonId : undefined}
                     className={`node-search-result ${alreadyAdded ? "already-added" : ""} ${index === highlightedIndex ? "highlighted" : ""}`}
                     onClick={() => handleSelect(nodeId)}
                   >
                     <span
                       className="node-search-collection-badge"
-                      style={{
-                        backgroundColor: `${color}20`,
-                        borderColor: color,
-                        color: color,
-                      }}
+                      style={collectionBadgeStyle(color)}
                     >
                       {collectionName}
                     </span>
-                    <span className="node-search-label" title={label}>
-                      {label}
+                    <span className="node-search-text">
+                      <span className="node-search-label" title={label}>
+                        <NodeLabel item={item} highlight={query} />
+                      </span>
+                      {/* Read as the option's description, not again in its name. */}
+                      {reason && (
+                        <span id={reasonId} className="node-search-reason" aria-hidden="true">
+                          {reason}
+                        </span>
+                      )}
                     </span>
                     <span className="node-search-id" title={nodeId}>
                       {nodeId}

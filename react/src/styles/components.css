@@ -137,7 +137,8 @@
 }
 
 /* The part of a result's label that matches the query. */
-.result-item-row-link mark {
+.result-item-row-link mark,
+.node-search-result mark {
   background: none;
   color: inherit;
   font-weight: 700;

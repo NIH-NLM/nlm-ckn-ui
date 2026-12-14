@@ -53,6 +53,19 @@ export const getCollectionColor = (nodeIdOrKey) => {
 };
 
 /**
+ * Inline style for a badge or pill tinted with a collection colour.
+ * The colour goes in the tint and border only: many collection colours are
+ * too light to read as text on their own tint.
+ * @param {string} color - A six-digit hex collection colour.
+ * @returns {object} backgroundColor, borderColor and color.
+ */
+export const collectionBadgeStyle = (color) => ({
+  backgroundColor: `${color}20`,
+  borderColor: color,
+  color: "var(--color-text)",
+});
+
+/**
  * Get the collection color by collection key (e.g., "CL").
  * @param {string} collectionKey - The collection key.
  * @returns {string|null} The hex color code or null if not found.

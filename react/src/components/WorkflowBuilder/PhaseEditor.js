@@ -25,6 +25,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { fetchCollectionCount } from "services";
 import {
+  collectionBadgeStyle,
   getCollectionColor,
   getCollectionColorByKey,
   getCollectionDisplayName,
@@ -32,15 +33,6 @@ import {
 } from "utils";
 import { applyCollapse } from "utils/collapseLeaves";
 import NodeSearchInput from "./NodeSearchInput";
-
-/**
- * Builds an inline style object for a node color pill/badge.
- */
-const nodeColorStyle = (color) => ({
-  backgroundColor: `${color}20`,
-  borderColor: color,
-  color: color,
-});
 
 /**
  * Renders a labeled <select> dropdown. Used for depth, direction,
@@ -431,14 +423,13 @@ const PhaseEditor = ({
                     key={nodeId}
                     className="origin-node-pill"
                     title={nodeId}
-                    style={nodeColorStyle(nodeColor)}
+                    style={collectionBadgeStyle(nodeColor)}
                   >
                     <span className="node-label">{displayName}</span>
                     <button
                       type="button"
                       className="pill-remove"
                       onClick={() => onRemoveOriginNode(nodeId)}
-                      style={{ color: nodeColor }}
                     >
                       &times;
                     </button>
@@ -688,7 +679,7 @@ const PhaseEditor = ({
                       <span
                         className="per-node-label"
                         title={nodeId}
-                        style={nodeColorStyle(nodeColor)}
+                        style={collectionBadgeStyle(nodeColor)}
                       >
                         {displayName}
                       </span>

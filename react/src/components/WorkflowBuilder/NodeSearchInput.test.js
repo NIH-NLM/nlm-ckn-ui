@@ -21,9 +21,13 @@ jest.mock("hooks", () => ({
   useSearchCombobox: jest.requireActual("hooks/useSearchCombobox").useSearchCombobox,
 }));
 jest.mock("utils", () => ({
+  collectionBadgeStyle: jest.requireActual("utils/colors").collectionBadgeStyle,
+  getBadges: () => [],
   getCollectionColor: () => "#336699",
   getCollectionDisplayName: (name) => name,
   getLabel: (item) => item.label || item._id,
+  getMatchReason: (item) => item.reason ?? null,
+  highlightMatch: jest.requireActual("utils/highlightMatch").highlightMatch,
 }));
 
 describe("NodeSearchInput", () => {
@@ -55,6 +59,20 @@ describe("NodeSearchInput", () => {
     expect(added).toHaveAttribute("aria-disabled", "false");
     expect(existing).toHaveAttribute("aria-disabled", "true");
     expect(existing).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("marks the query in each label and says why a result matched", () => {
+    mockSearch.results = [
+      { _id: "CL/1", label: "T cell", reason: "Synonym: T-lymphocyte" },
+      { _id: "CL/2", label: "B cell" },
+    ];
+    render(<NodeSearchInput onSelectNode={jest.fn()} />);
+
+    const [withReason, without] = screen.getAllByRole("option");
+    expect([...withReason.querySelectorAll("mark")].map((m) => m.textContent)).toEqual(["T cell"]);
+    expect(withReason).toHaveAccessibleDescription("Synonym: T-lymphocyte");
+    expect(withReason).toHaveAccessibleName("CL T cell CL/1");
+    expect(without).not.toHaveAttribute("aria-describedby");
   });
 
   it("keeps the last results listed while loading, and scrolls to the highlight on reopening", () => {
