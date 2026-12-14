@@ -2,7 +2,7 @@ import { useOriginNodes } from "components/AddToGraphButton";
 import SearchAnnouncement from "components/SearchAnnouncement";
 import SearchResultsTable from "components/SearchResultsTable";
 import { GraphContext } from "contexts";
-import { useSearch } from "hooks";
+import { useSearch, useSearchCombobox } from "hooks";
 import { useContext, useId } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -31,38 +31,23 @@ const SearchBarView = ({ placeholder, search }) => {
     isLoading,
     error,
     highlightedIndex,
-    handleKeyDown: handleSearchKeyDown,
     containerRef,
   } = search;
   const navigate = useNavigate();
   const { add } = useOriginNodes();
   const shouldDropdownBeVisible = isOpen && query.trim() !== "";
-  // WAI-ARIA combobox with a listbox popup:
-  // https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
-  const listboxId = useId();
   const hintId = useId();
-  const optionId = (index) => `${listboxId}-option-${index}`;
-  const expanded = shouldDropdownBeVisible && results.length > 0;
 
-  // Enter opens the highlighted result, or the first one if none is highlighted;
-  // Shift+Enter adds that result to the graph and leaves the dropdown open.
-  const handleKeyDown = (e) => {
-    if (e.key !== "Enter") {
-      handleSearchKeyDown(e);
-      return;
-    }
-    // An Enter that confirms IME text (e.g. Japanese) is not a selection.
-    if (e.nativeEvent.isComposing || isLoading || !shouldDropdownBeVisible) return;
-    const selected = results[Math.max(highlightedIndex, 0)];
-    if (!selected) return;
-    e.preventDefault();
+  // Enter opens the chosen result; Shift+Enter adds it to the graph and leaves
+  // the dropdown open.
+  const { inputProps, listboxId, optionId } = useSearchCombobox(search, (selected, e) => {
     if (e.shiftKey) {
       add(selected._id);
       return;
     }
     setIsOpen(false);
     navigate(`/collections/${selected._id}`);
-  };
+  });
 
   return (
     <div className="search-component-wrapper" ref={containerRef}>
@@ -70,21 +55,14 @@ const SearchBarView = ({ placeholder, search }) => {
         <div className="search-input-wrapper">
           <input
             type="text"
-            role="combobox"
+            {...inputProps}
             aria-label="Search"
-            aria-expanded={expanded}
-            aria-controls={expanded ? listboxId : undefined}
-            aria-autocomplete="list"
-            aria-activedescendant={
-              expanded && highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined
-            }
             aria-describedby={hintId}
             aria-keyshortcuts="Shift+Enter"
             className="search-input"
             placeholder={placeholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
             onFocus={() => setIsOpen(true)}
           />
           <SearchIcon />
