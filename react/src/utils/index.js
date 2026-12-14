@@ -25,6 +25,7 @@ export {
 } from "./collections";
 // Color utilities
 export {
+  collectionBadgeStyle,
   colorScale,
   getCollectionColor,
   getCollectionColorByKey,

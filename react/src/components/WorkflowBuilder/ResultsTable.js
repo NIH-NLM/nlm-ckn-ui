@@ -8,6 +8,7 @@
 
 import React, { memo, useCallback, useMemo, useState } from "react";
 import {
+  collectionBadgeStyle,
   collectionConfigMap,
   downloadFile,
   formatFieldValue as formatScalarValue,
@@ -360,11 +361,7 @@ const ResultsTable = ({
                       <td>
                         <span
                           className="collection-badge"
-                          style={{
-                            backgroundColor: `${collectionColor}20`,
-                            color: collectionColor,
-                            borderColor: collectionColor,
-                          }}
+                          style={collectionBadgeStyle(collectionColor)}
                           title={collection}
                         >
                           {displayName}
