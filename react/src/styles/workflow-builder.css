@@ -555,14 +555,18 @@
   top: 100%;
   left: 0;
   right: 0;
-  max-height: 240px;
-  overflow-y: auto;
   background: var(--color-white);
   border: 1px solid var(--color-gray-lighter);
   border-top: none;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   box-shadow: var(--shadow-md);
   z-index: 10;
+}
+
+/* The listbox scrolls, not the dropdown, as in the header search. */
+.node-search-listbox {
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 .node-search-status {
@@ -586,7 +590,7 @@
   transition: background var(--transition-fast);
 }
 
-.node-search-result:hover:not(:disabled) {
+.node-search-result:hover:not(.already-added) {
   background: var(--color-gray-lightest);
 }
 
