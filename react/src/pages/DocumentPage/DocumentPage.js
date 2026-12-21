@@ -12,6 +12,9 @@ const DocumentPage = () => {
   const { coll, id } = useParams();
   const [document, setDocument] = useState(null);
   const [nodeIds, setNodeIds] = useState(null);
+  // Set when the fetch fails, so the page leaves the loading state for the
+  // not-found message instead of waiting on a document that will not arrive.
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,12 +29,14 @@ const DocumentPage = () => {
         if (!cancelled) {
           console.error("Failed to fetch document:", error);
           setDocument(null);
+          setFailed(true);
         }
       }
     };
 
     if (id && coll) {
       setDocument(null);
+      setFailed(false);
       getDocumentData();
     }
     return () => {
@@ -57,7 +62,7 @@ const DocumentPage = () => {
     return base;
   }, [coll, nodeIds]);
 
-  const isLoading = !document && id && coll;
+  const isLoading = !document && !failed && id && coll;
 
   if (isLoading) {
     return (
