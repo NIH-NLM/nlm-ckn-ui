@@ -437,14 +437,14 @@ WORKFLOW_PRESETS = [
                 "previousPhaseId": None,
                 "originFilter": "all",
                 "settings": {
-                    # CSD -DESCRIBED_IN-> PUB and CSD -IS_ABOUT-> UBERON.
+                    # CSD -SOURCE-> PUB and CSD -IS_ABOUT-> UBERON.
                     # IS_ABOUT also reaches every cell set in the dataset;
                     # allowedCollections keeps those out.
                     "depth": 1,
                     "edgeDirection": "OUTBOUND",
                     "allowedCollections": ["PUB", "UBERON"],
                     "edgeFilters": {
-                        "Label": ["DESCRIBED_IN", "IS_ABOUT"],
+                        "Label": ["SOURCE", "IS_ABOUT"],
                         "Source": [],
                     },
                     "setOperation": "Union",
