@@ -31,6 +31,9 @@ RETIRED_LABELS = {
     # ETL v1.8.0-rc.10: GS -> MONDO relabelled again, to ASSOCIATED_WITH;
     # direction unchanged.
     "DISEASE_HAS_FEATURE",
+    # ETL v1.8.0-rc.12: CSD -DESCRIBED_IN-> PUB relabelled to SOURCE
+    # (dcterms:source, nlm-ckn-schema alpha.10); direction unchanged.
+    "DESCRIBED_IN",
 }
 
 # ETL v1 renamed the cell-set-to-gene-set hop CS -EXPRESSES-> GS to

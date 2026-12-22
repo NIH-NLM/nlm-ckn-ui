@@ -1,29 +1,28 @@
 {
   "_provenance": {
-    "etl_version": "v1.8.0-rc.10",
-    "generated_at": "2026-11-24T20:39:12Z",
-    "mixed": true,
-    "restored_at": "2026-11-17T18:45:01Z",
+    "etl_version": "v1.8.0-rc.13",
+    "generated_at": "2026-12-18T16:47:00Z",
+    "restored_at": "2026-12-18T16:26:08Z",
     "skipped": [
       "cell-types-in-respiratory-system",
       "epithelial-cells-respiratory-system",
       "epithelial-marker-gene-panel"
     ]
   },
-  "alzheimers-disease-uc8": 153,
-  "broken-dipper-candidates": 434,
+  "alzheimers-disease-uc8": 155,
+  "broken-dipper-candidates": 444,
   "cell-type-hierarchy": 73,
   "cftr-acute-lung-injury-uc12": 34,
-  "clean-dipper-candidates": 395,
-  "complete-dipper-genes-uc9": 1347,
+  "clean-dipper-candidates": 405,
+  "complete-dipper-genes-uc9": 1371,
   "cystic-fibrosis-uc6": 43,
-  "dataset-comparison-uc5": 172,
-  "datasets-for-cell-type": 295,
+  "dataset-comparison-uc5": 174,
+  "datasets-for-cell-type": 302,
   "datasets-provenance-uc1": 158,
   "dipper-explorer": 71,
   "disease-cellular-pathogenesis": 10,
-  "disease-drug-genes-uc10": 1608,
-  "druggable-disease-genes": 489,
+  "disease-drug-genes-uc10": 1631,
+  "druggable-disease-genes": 500,
   "hereditary-chronic-pancreatitis-uc7": 39,
   "hlca-cell-type-markers-uc3": 295,
   "hlca-dendritic-markers-uc4": 21,
@@ -34,5 +33,5 @@
   "ph-drugs": 30,
   "ph-subtypes": 11,
   "respiratory-marker-gene-panel": 15,
-  "respiratory-markers-to-diseases": 766
+  "respiratory-markers-to-diseases": 781
 }
